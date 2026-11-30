@@ -192,7 +192,8 @@
         <div><b id="tPassed">0</b><span>passed this week</span></div>
         <div><b id="tRate">—</b><span>take rate</span></div>
       </div>
-      <input class="search" id="search" type="search" placeholder="Search town, scope, number">
+      <input class="search" id="search" type="text" name="leadsearch" placeholder="Search town, scope, number"
+             autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other">
       <button class="ghost" id="refresh">Refresh</button>
       <span class="state" id="state"><i></i><span>Connecting</span></span>
     </header>
@@ -204,9 +205,11 @@
   <h2>Connect your leads</h2>
   <p>Paste the web app address and token from the Apps Script setup. They stay on this computer.</p>
   <label for="endpoint">Web app address</label>
-  <input id="endpoint" type="url" placeholder="https://script.google.com/macros/s/.../exec" spellcheck="false">
+  <input id="endpoint" type="url" name="leadsendpoint" placeholder="https://script.google.com/macros/s/.../exec"
+         autocomplete="off" spellcheck="false" data-form-type="other">
   <label for="token">Token</label>
-  <input id="token" type="password" placeholder="The token generateToken() printed" spellcheck="false">
+  <input id="token" type="password" name="leadstoken" placeholder="The token generateToken() printed"
+         autocomplete="new-password" spellcheck="false" data-form-type="other">
   <div class="row">
     <button class="minor" id="cancelSetup" type="button">Cancel</button>
     <button class="primary" id="saveSetup" type="button">Save and connect</button>
