@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PL Leads Desk</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1B2438">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1B2438;
+    --navy-lift:#222c44;
+    --navy-edge:#2e3a56;
+    --blue:#1E40B4;
+    --lilac:#E6E9FF;
+    --peach:#FE8F65;
+    --muted:#8d97b4;
+    --radius:10px;
+    --gap:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:var(--navy);
+    color:var(--lilac);
+    font:400 15px/1.5 Poppins,"Segoe UI",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font:inherit}
+  :focus-visible{outline:2px solid var(--peach);outline-offset:2px}
+
+  /* ---------- shell ---------- */
+  .app{display:grid;grid-template-columns:208px 1fr;height:100vh}
+  @media (max-width:720px){.app{grid-template-columns:1fr}.rail{display:none}}
+
+  .rail{
+    border-right:1px solid var(--navy-edge);
+    padding:18px 12px;
+    display:flex;flex-direction:column;gap:4px;
+    overflow:auto;
+  }
+  .brand{display:flex;align-items:center;gap:9px;padding:0 8px 18px;font-weight:600;letter-spacing:-.01em}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--peach);flex:none}
+
+  .filter{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 10px;border-radius:8px;color:var(--muted);text-align:left;width:100%;
+  }
+  .filter:hover{background:var(--navy-lift);color:var(--lilac)}
+  .filter[aria-current="true"]{background:var(--blue);color:#fff}
+  .filter .n{font-variant-numeric:tabular-nums;font-size:13px;opacity:.85}
+  .filter.needs .n{color:var(--peach);opacity:1;font-weight:600}
+  .filter[aria-current="true"].needs .n{color:#fff}
+
+  .rail-foot{margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:2px}
+  .minor{
+    padding:8px 10px;border-radius:8px;color:var(--muted);font-size:13px;text-align:left;width:100%;
+  }
+  .minor:hover{background:var(--navy-lift);color:var(--lilac)}
+
+  /* ---------- header ---------- */
+  .main{display:flex;flex-direction:column;min-width:0}
+  header{
+    display:flex;align-items:center;gap:var(--gap);
+    padding:16px 22px;border-bottom:1px solid var(--navy-edge);flex:none;flex-wrap:wrap;
+  }
+  .tally{display:flex;gap:26px;margin-right:auto}
+  .tally div{display:flex;flex-direction:column;gap:1px}
+  .tally b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+  .tally span{font-size:12px;color:var(--muted)}
+  .tally .hot b{color:var(--peach)}
+
+  .search{
+    background:var(--navy-lift);border:1px solid var(--navy-edge);color:var(--lilac);
+    padding:8px 12px;border-radius:8px;width:210px;
+  }
+  .search::placeholder{color:var(--muted)}
+  .ghost{
+    padding:8px 13px;border-radius:8px;border:1px solid var(--navy-edge);color:var(--muted);font-size:14px;
+  }
+  .ghost:hover{color:var(--lilac);border-color:var(--muted)}
+  .state{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .state i{width:7px;height:7px;border-radius:50%;background:#4ec38a;display:block}
+  .state.bad i{background:var(--peach)}
+
+  /* ---------- list ---------- */
+  .list{overflow:auto;padding:18px 22px 60px;display:flex;flex-direction:column;gap:12px}
+
+  .card{
+    background:var(--navy-lift);border:1px solid var(--navy-edge);
+    border-left:3px solid var(--navy-edge);
+    border-radius:var(--radius);padding:15px 17px;
+  }
+  .card.is-new{border-left-color:var(--peach)}
+  .card.is-watching{border-left-color:var(--blue)}
+  .card.is-bought{border-left-color:#4ec38a}
+  .card.is-passed{opacity:.55}
+  .card.flash{animation:flash .9s ease-out}
+  @keyframes flash{from{background:#2b3758}to{background:var(--navy-lift)}}
+  @media (prefers-reduced-motion:reduce){.card.flash{animation:none}}
+
+  .ctop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .ctitle{font-weight:500;font-size:16px;margin:0;flex:1;min-width:240px;letter-spacing:-.01em}
+  .chip{
+    font-size:12px;color:var(--muted);border:1px solid var(--navy-edge);
+    padding:2px 8px;border-radius:999px;white-space:nowrap;
+  }
+  .when{font-size:12px;color:var(--muted);white-space:nowrap}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+    gap:10px 20px;margin:13px 0 0;
+  }
+  .grid div{min-width:0}
+  .grid dt{font-size:11.5px;color:var(--muted);margin-bottom:1px}
+  .grid dd{margin:0;font-size:14px;overflow-wrap:anywhere}
+
+  .actions{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .act{
+    padding:7px 13px;border-radius:999px;border:1px solid var(--navy-edge);
+    font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px;
+  }
+  .act:hover{color:var(--lilac);border-color:var(--muted)}
+  .act[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+  .act.bought[aria-pressed="true"]{background:#2f8f63;border-color:#2f8f63}
+  .act.passed[aria-pressed="true"]{background:#54608a;border-color:#54608a}
+  .links{margin-left:auto;display:flex;gap:14px}
+  .links a{color:var(--muted);font-size:13px;text-decoration:none;border-bottom:1px solid transparent}
+  .links a:hover{color:var(--lilac);border-bottom-color:var(--muted)}
+
+  .why{display:none;gap:7px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .why.open{display:flex}
+  .why button{
+    font-size:13px;padding:5px 11px;border-radius:999px;
+    border:1px solid var(--navy-edge);color:var(--muted);
+  }
+  .why button:hover{color:var(--lilac)}
+  .why button[aria-pressed="true"]{background:var(--peach);border-color:var(--peach);color:var(--navy);font-weight:500}
+  .why input{
+    flex:1;min-width:150px;background:var(--navy);border:1px solid var(--navy-edge);
+    color:var(--lilac);padding:6px 11px;border-radius:999px;font-size:13px;
+  }
+
+  .empty{text-align:center;color:var(--muted);padding:70px 20px}
+  .empty h2{color:var(--lilac);font-weight:500;font-size:18px;margin:0 0 6px}
+
+  /* ---------- setup ---------- */
+  dialog{
+    border:1px solid var(--navy-edge);background:var(--navy-lift);color:var(--lilac);
+    border-radius:var(--radius);padding:24px;max-width:460px;width:92%;
+  }
+  dialog::backdrop{background:rgba(10,14,25,.72)}
+  dialog h2{margin:0 0 6px;font-size:19px;font-weight:600}
+  dialog p{color:var(--muted);font-size:14px;margin:0 0 18px}
+  dialog label{display:block;font-size:13px;margin:0 0 5px}
+  dialog input{
+    width:100%;background:var(--navy);border:1px solid var(--navy-edge);color:var(--lilac);
+    padding:9px 12px;border-radius:8px;margin-bottom:14px;
+  }
+  .primary{background:var(--blue);color:#fff;padding:10px 18px;border-radius:8px;font-weight:500}
+  .row{display:flex;gap:10px;align-items:center;justify-content:flex-end}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <nav class="rail">
+    <div class="brand"><span class="dot"></span>Leads desk</div>
+    <button class="filter needs" data-filter="new" aria-current="true">Needs a decision <span class="n" data-count="new">0</span></button>
+    <button class="filter" data-filter="watching">Watching <span class="n" data-count="watching">0</span></button>
+    <button class="filter" data-filter="bought">Bought <span class="n" data-count="bought">0</span></button>
+    <button class="filter" data-filter="passed">Passed <span class="n" data-count="passed">0</span></button>
+    <button class="filter" data-filter="all">Everything <span class="n" data-count="all">0</span></button>
+    <div class="rail-foot">
+      <button class="minor" id="soundBtn">Sound on</button>
+      <button class="minor" id="notifyBtn">Turn on alerts</button>
+      <button class="minor" id="settingsBtn">Connection</button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <header>
+      <div class="tally">
+        <div class="hot"><b id="tNew">0</b><span>waiting on you</span></div>
+        <div><b id="tBought">0</b><span>bought this week</span></div>
+        <div><b id="tPassed">0</b><span>passed this week</span></div>
+        <div><b id="tRate">—</b><span>take rate</span></div>
+      </div>
+      <input class="search" id="search" type="search" placeholder="Search town, scope, number">
+      <button class="ghost" id="refresh">Refresh</button>
+      <span class="state" id="state"><i></i><span>Connecting</span></span>
+    </header>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+
+<dialog id="setup">
+  <h2>Connect your leads</h2>
+  <p>Paste the web app address and token from the Apps Script setup. They stay on this computer.</p>
+  <label for="endpoint">Web app address</label>
+  <input id="endpoint" type="url" placeholder="https://script.google.com/macros/s/.../exec" spellcheck="false">
+  <label for="token">Token</label>
+  <input id="token" type="password" placeholder="The token generateToken() printed" spellcheck="false">
+  <div class="row">
+    <button class="minor" id="cancelSetup" type="button">Cancel</button>
+    <button class="primary" id="saveSetup" type="button">Save and connect</button>
+  </div>
+</dialog>
+
+<script>
+const REASONS = ['Too far', 'Too small', 'Price', 'No capacity', 'Duplicate', 'Bad fit'];
+const POLL_MS = 45000;
+
+const cfg = {
+  get endpoint(){ return localStorage.getItem('endpoint') || ''; },
+  get token(){ return localStorage.getItem('token') || ''; },
+  get sound(){ return localStorage.getItem('sound') !== 'off'; },
+  set sound(v){ localStorage.setItem('sound', v ? 'on' : 'off'); }
+};
+
+let leads = [];
+let filter = 'new';
+let query = '';
+let known = new Set(JSON.parse(localStorage.getItem('known') || '[]'));
+let firstLoad = true;
+
+const $ = s => document.querySelector(s);
+const list = $('#list');
+
+// ---------- data ----------
+
+async function call(params){
+  const url = new URL(cfg.endpoint);
+  url.searchParams.set('token', cfg.token);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  const res = await fetch(url, { redirect: 'follow' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'Request refused');
+  return data;
+}
+
+async function load(){
+  if (!cfg.endpoint || !cfg.token) { $('#setup').showModal(); return; }
+  try {
+    const data = await call({ action: 'feed' });
+    const fresh = data.leads.filter(l => !known.has(l.id) && l.status === 'new');
+    leads = data.leads;
+    setState(true);
+
+    if (!firstLoad && fresh.length) announce(fresh);
+    data.leads.forEach(l => known.add(l.id));
+    localStorage.setItem('known', JSON.stringify([...known].slice(-800)));
+    firstLoad = false;
+
+    render(fresh.map(l => l.id));
+  } catch (err) {
+    setState(false, err.message);
+  }
+}
+
+async function setStatus(lead, status, reason, note){
+  const before = { status: lead.status, reason: lead.reason, note: lead.note };
+  Object.assign(lead, { status, reason: reason ?? lead.reason, note: note ?? lead.note });
+  render();
+  try {
+    await call({ action: 'update', id: lead.id, status, reason: lead.reason || '', note: lead.note || '' });
+  } catch (err) {
+    Object.assign(lead, before);
+    render();
+    setState(false, 'Could not save that');
+  }
+}
+
+// ---------- alerts ----------
+
+function announce(fresh){
+  const title = fresh.length === 1
+    ? 'New lead: ' + (fresh[0].location || fresh[0].subject)
+    : fresh.length + ' new leads';
+  const body = fresh.length === 1
+    ? [fresh[0].scope, fresh[0].power].filter(Boolean).join(', ') || fresh[0].subject
+    : fresh.map(l => l.location || l.subject).slice(0, 4).join('\n');
+
+  if (Notification.permission === 'granted'){
+    const n = new Notification(title, { body, icon: 'icon-192.png', tag: 'leads', renotify: true });
+    n.onclick = () => { window.focus(); n.close(); };
+  }
+  if (cfg.sound) beep();
+  if (navigator.setAppBadge) navigator.setAppBadge(countBy('new') + fresh.length).catch(()=>{});
+}
+
+function beep(){
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ac.createOscillator(), gain = ac.createGain();
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.frequency.setValueAtTime(880, ac.currentTime);
+    osc.frequency.setValueAtTime(1175, ac.currentTime + 0.11);
+    gain.gain.setValueAtTime(0.0001, ac.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.18, ac.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.32);
+    osc.start(); osc.stop(ac.currentTime + 0.34);
+  } catch (e) {}
+}
+
+// ---------- render ----------
+
+const isThisWeek = iso => {
+  const d = new Date(iso); if (isNaN(d)) return false;
+  const now = new Date();
+  const monday = new Date(now);
+  monday.setHours(0,0,0,0);
+  monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  return d >= monday;
+};
+
+const countBy = s => leads.filter(l => (l.status || 'new') === s).length;
+
+function ago(iso){
+  const d = new Date(iso); if (isNaN(d)) return '';
+  const mins = Math.round((Date.now() - d) / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return mins + ' min ago';
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return hrs + (hrs === 1 ? ' hour ago' : ' hours ago');
+  const days = Math.round(hrs / 24);
+  if (days < 8) return days + (days === 1 ? ' day ago' : ' days ago');
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function render(flashIds = []){
+  ['new','watching','bought','passed'].forEach(s =>
+    document.querySelector(`[data-count="${s}"]`).textContent = countBy(s));
+  document.querySelector('[data-count="all"]').textContent = leads.length;
+
+  const bought = leads.filter(l => l.status === 'bought' && isThisWeek(l.updatedAt)).length;
+  const passed = leads.filter(l => l.status === 'passed' && isThisWeek(l.updatedAt)).length;
+  $('#tNew').textContent = countBy('new');
+  $('#tBought').textContent = bought;
+  $('#tPassed').textContent = passed;
+  $('#tRate').textContent = (bought + passed) ? Math.round(bought / (bought + passed) * 100) + '%' : '—';
+
+  if (navigator.setAppBadge){
+    const n = countBy('new');
+    (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(()=>{});
+  }
+  document.title = countBy('new') ? `(${countBy('new')}) PL Leads Desk` : 'PL Leads Desk';
+
+  const q = query.toLowerCase();
+  const shown = leads.filter(l => {
+    const status = l.status || 'new';
+    if (filter !== 'all' && status !== filter) return false;
+    if (!q) return true;
+    return [l.subject, l.location, l.scope, l.leadNo, l.customer, l.category, l.note]
+      .join(' ').toLowerCase().includes(q);
+  });
+
+  if (!shown.length){
+    list.innerHTML = `<div class="empty"><h2>${filter === 'new'
+      ? 'Nothing waiting on you'
+      : 'No leads here'}</h2><p>${filter === 'new'
+      ? 'New leads land within five minutes of arriving in Gmail.'
+      : 'Try another view or clear the search.'}</p></div>`;
+    return;
+  }
+
+  list.innerHTML = shown.map(l => card(l, flashIds.includes(l.id))).join('');
+}
+
+function field(label, value){
+  return value ? `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>` : '';
+}
+
+function card(l, flash){
+  const status = l.status || 'new';
+  const chips = [l.platform, l.leadNo && '#' + l.leadNo].filter(Boolean)
+    .map(c => `<span class="chip">${esc(c)}</span>`).join('');
+
+  const links = [
+    l.platformLink && `<a href="${esc(l.platformLink)}" target="_blank" rel="noreferrer">Open on ${esc(l.platform || 'platform')}</a>`,
+    l.gmailLink && `<a href="${esc(l.gmailLink)}" target="_blank" rel="noreferrer">Email</a>`
+  ].filter(Boolean).join('');
+
+  return `
+  <article class="card is-${status}${flash ? ' flash' : ''}" data-id="${esc(l.id)}">
+    <div class="ctop">
+      <h3 class="ctitle">${esc(l.subject || 'Lead')}</h3>
+      ${chips}<span class="when">${ago(l.received)}</span>
+    </div>
+    <dl class="grid">
+      ${field('Customer', l.customer)}
+      ${field('Where', l.location)}
+      ${field('Scope', l.scope)}
+      ${field('Size', l.power)}
+      ${field('Mounted on', l.mountedOn)}
+      ${field('Wants it', l.wantsBy || l.installTiming)}
+      ${l.note ? field('Note', l.note) : ''}
+    </dl>
+    <div class="actions">
+      <button class="act bought" data-act="bought" aria-pressed="${status === 'bought'}">🟢 Bought</button>
+      <button class="act" data-act="watching" aria-pressed="${status === 'watching'}">👀 Watching</button>
+      <button class="act passed" data-act="passed" aria-pressed="${status === 'passed'}">🔴 Passed</button>
+      <span class="links">${links}</span>
+    </div>
+    <div class="why${status === 'passed' ? ' open' : ''}">
+      ${REASONS.map(r => `<button data-reason="${r}" aria-pressed="${l.reason === r}">${r}</button>`).join('')}
+      <input data-note placeholder="Add a note" value="${esc(l.note)}">
+    </div>
+  </article>`;
+}
+
+// ---------- events ----------
+
+list.addEventListener('click', e => {
+  const card = e.target.closest('.card'); if (!card) return;
+  const lead = leads.find(l => l.id === card.dataset.id); if (!lead) return;
+
+  const act = e.target.closest('[data-act]');
+  if (act){
+    const next = act.dataset.act === lead.status ? 'new' : act.dataset.act;
+    setStatus(lead, next, next === 'passed' ? lead.reason : '');
+    return;
+  }
+  const why = e.target.closest('[data-reason]');
+  if (why) setStatus(lead, 'passed', why.dataset.reason === lead.reason ? '' : why.dataset.reason);
+});
+
+list.addEventListener('change', e => {
+  if (!e.target.matches('[data-note]')) return;
+  const card = e.target.closest('.card');
+  const lead = leads.find(l => l.id === card.dataset.id);
+  if (lead) setStatus(lead, lead.status || 'new', lead.reason, e.target.value.trim());
+});
+
+document.querySelectorAll('.filter').forEach(btn => btn.addEventListener('click', () => {
+  filter = btn.dataset.filter;
+  document.querySelectorAll('.filter').forEach(b => b.setAttribute('aria-current', String(b === btn)));
+  render();
+}));
+
+$('#search').addEventListener('input', e => { query = e.target.value; render(); });
+$('#refresh').addEventListener('click', load);
+
+$('#notifyBtn').addEventListener('click', async () => {
+  const p = await Notification.requestPermission();
+  paintSettings();
+  if (p === 'granted') new Notification('Alerts are on', { body: 'New leads will pop up here.', icon: 'icon-192.png' });
+});
+
+$('#soundBtn').addEventListener('click', () => { cfg.sound = !cfg.sound; paintSettings(); if (cfg.sound) beep(); });
+
+$('#settingsBtn').addEventListener('click', () => {
+  $('#endpoint').value = cfg.endpoint;
+  $('#token').value = cfg.token;
+  $('#setup').showModal();
+});
+$('#cancelSetup').addEventListener('click', () => $('#setup').close());
+$('#saveSetup').addEventListener('click', () => {
+  localStorage.setItem('endpoint', $('#endpoint').value.trim());
+  localStorage.setItem('token', $('#token').value.trim());
+  $('#setup').close();
+  firstLoad = true;
+  load();
+});
+
+function paintSettings(){
+  $('#soundBtn').textContent = cfg.sound ? 'Sound on' : 'Sound off';
+  $('#notifyBtn').textContent = Notification.permission === 'granted' ? 'Alerts on' : 'Turn on alerts';
+}
+
+function setState(ok, msg){
+  const el = $('#state');
+  el.classList.toggle('bad', !ok);
+  el.lastElementChild.textContent = ok ? 'Live' : (msg || 'Offline');
+}
+
+// ---------- go ----------
+
+paintSettings();
+render();
+load();
+setInterval(load, POLL_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
